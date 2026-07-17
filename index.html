@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestura — Pendeteksi Gerakan Sholat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0E14; --panel:#12161F; --panel-line:#232838;
+    --teal:#5EEAD4; --amber:#FBBF24; --red:#F87171;
+    --text:#E7E9EE; --muted:#7A8194;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse at 20% -10%, #161B29 0%, var(--bg) 55%);
+    color:var(--text); font-family:'Space Grotesk',sans-serif; min-height:100vh;
+    padding:28px 24px 40px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+  header{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    margin-bottom:20px; padding-bottom:18px; border-bottom:1px solid var(--panel-line);
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  h1{font-size:25px; font-weight:700; letter-spacing:-0.02em; margin:0;
+     background:linear-gradient(90deg,var(--teal),var(--amber));
+     -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .tagline{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); margin-top:4px;}
+  #statusBadge{font-family:'JetBrains Mono',monospace; font-size:11px; padding:6px 12px;
+    border:1px solid var(--panel-line); border-radius:20px; color:var(--muted);
+    display:flex; align-items:center; gap:7px;}
+  #statusDot{width:7px;height:7px;border-radius:50%;background:var(--muted); transition:background .2s;}
+  #statusBadge.live #statusDot{background:var(--teal); box-shadow:0 0 8px var(--teal);}
+  #statusBadge.warn #statusDot{background:var(--red); box-shadow:0 0 8px var(--red);}
+  #statusBadge.warn {border-color: rgba(248,113,113,0.4); color: var(--red);}
+
+  main{display:grid; grid-template-columns:1.4fr 1fr; gap:20px;}
+  @media (max-width:900px){ main{grid-template-columns:1fr;} }
+
+  .stage{position:relative; border-radius:16px; overflow:hidden; background:#000;
+    border:1px solid var(--panel-line); aspect-ratio:4/3; width:100%;}
+  .stage video, .stage canvas{position:absolute; top:0; left:0; width:100%; height:100%;
+    transform:scaleX(-1); object-fit:cover;}
+  .stage-overlay{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:16px; background:rgba(11,14,20,0.92); text-align:center; padding:24px; z-index:6;}
+  .stage-overlay p{color:var(--muted); font-size:13px; max-width:340px; line-height:1.6; margin:0;}
+  .setup-block{display:flex; flex-direction:column; gap:10px; align-items:center;}
+  .rakaat-presets{display:flex; gap:8px; flex-wrap:wrap; justify-content:center;}
+  .rakaat-presets button{
+    font-family:'JetBrains Mono',monospace; font-size:12px; padding:8px 14px;
+    background:var(--panel); border:1px solid var(--panel-line); color:var(--text);
+    border-radius:8px; cursor:pointer;
+  }
+  .rakaat-presets button.active{border-color:var(--teal); color:var(--teal);}
+  button#startBtn{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px;
+    background:linear-gradient(90deg,var(--teal),#38bdf8); color:#06131A;
+    border:none; padding:13px 28px; border-radius:10px; cursor:pointer; margin-top:6px;
+  }
+  button#startBtn:hover{filter:brightness(1.06);}
+  button#startBtn:disabled{opacity:0.5; cursor:progress;}
+  button#startBtn:focus-visible{outline:2px solid var(--amber); outline-offset:3px;}
+  #errBox{display:none; margin-top:6px; padding:10px 12px; border-radius:8px;
+    background:rgba(244,114,182,0.08); border:1px solid rgba(244,114,182,0.3);
+    color:var(--red); font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.5;}
+
+  .posture-badge{position:absolute; top:14px; left:14px; z-index:5;
+    background:rgba(11,14,20,0.72); border:1px solid var(--panel-line);
+    border-radius:12px; padding:10px 16px; text-align:left; min-width:150px; backdrop-filter:blur(4px);}
+  .posture-badge .lbl{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase;}
+  .posture-badge .big{font-size:22px; font-weight:700; color:var(--amber); line-height:1.2; margin-top:2px;}
+  .posture-badge .hold-bar{height:3px; background:var(--panel-line); border-radius:2px; margin-top:8px; overflow:hidden;}
+  .posture-badge .hold-fill{height:100%; width:0%; background:var(--teal); transition:width .05s linear;}
+
+  .rakaat-badge{position:absolute; top:14px; right:14px; z-index:5;
+    background:rgba(11,14,20,0.72); border:1px solid var(--panel-line);
+    border-radius:12px; padding:10px 16px; text-align:right; backdrop-filter:blur(4px);
+    font-family:'JetBrains Mono',monospace;}
+  .rakaat-badge .lbl{font-size:10px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase;}
+  .rakaat-badge .big{font-size:20px; font-weight:700; color:var(--teal);}
+
+  .alarm-flash{position:absolute; inset:0; z-index:7; pointer-events:none; opacity:0;
+    background:rgba(248,113,113,0.28); transition:opacity .15s ease;}
+  .alarm-flash.on{opacity:1;}
+
+  .side{display:flex; flex-direction:column; gap:16px;}
+  .panel{background:var(--panel); border:1px solid var(--panel-line); border-radius:14px; padding:18px 20px;}
+  .panel h2{font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted);
+    margin:0 0 14px; font-weight:600; font-family:'JetBrains Mono',monospace;}
+
+  .step-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto;}
+  .step-item{display:flex; align-items:center; gap:10px; font-size:13px; padding:6px 0;
+    border-bottom:1px solid var(--panel-line); color:var(--muted);}
+  .step-item:last-child{border-bottom:none;}
+  .step-item .mark{width:18px; flex-shrink:0; text-align:center; font-size:13px;}
+  .step-item.done{color:var(--text);}
+  .step-item.done .mark{color:var(--teal);}
+  .step-item.missed .mark{color:var(--red);}
+  .step-item.missed{color:var(--red);}
+  .step-item.current{color:var(--amber); font-weight:600;}
+  .step-item.current .mark{color:var(--amber);}
+
+  .log-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column-reverse; gap:6px;
+    max-height:180px; overflow-y:auto; font-family:'JetBrains Mono',monospace; font-size:11.5px;}
+  .log-list li{padding:6px 8px; border-radius:6px; background:#0C0F16; color:var(--muted);}
+  .log-list li.warn{color:var(--red); background:rgba(248,113,113,0.08);}
+  .log-list li.ok{color:var(--teal);}
+  .log-list li.done{color:var(--amber);}
+  .log-empty{color:var(--muted); font-size:12px; font-style:italic;}
+
+  .controls-row{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+  .controls-row button{flex:1; min-width:110px; font-family:'JetBrains Mono',monospace; font-size:12px;
+    background:transparent; border:1px solid var(--panel-line); color:var(--muted);
+    padding:9px; border-radius:8px; cursor:pointer; transition:border-color .15s, color .15s;}
+  .controls-row button:hover{border-color:var(--teal); color:var(--text);}
+  .controls-row button.danger:hover{border-color:var(--red); color:var(--red);}
+
+  .caveat{margin-top:0; padding:12px 14px; border-radius:8px;
+    background:rgba(251,191,36,0.07); border:1px solid rgba(251,191,36,0.25);
+    color:#D9B36C; font-size:12px; line-height:1.6;}
+
+  .rules{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;}
+  .rules li{display:flex; gap:10px; align-items:flex-start; font-size:12.5px; line-height:1.55; color:var(--muted);}
+  .rules b{color:var(--text); font-weight:600;}
+  .rules .num{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--teal); width:18px; flex-shrink:0;}
+
+  .finish-banner{display:none; margin-top:6px; padding:10px 12px; border-radius:8px; font-size:12.5px; line-height:1.5;}
+  .finish-banner.ok{display:block; background:rgba(94,234,212,0.08); border:1px solid rgba(94,234,212,0.3); color:var(--teal);}
+  .finish-banner.warn{display:block; background:rgba(248,113,113,0.08); border:1px solid rgba(248,113,113,0.3); color:var(--red);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div>
+        <h1>Gestura</h1>
+        <div class="tagline">// pendeteksi gerakan &amp; penghitung rakaat sholat</div>
+      </div>
+    </div>
+    <div id="statusBadge"><span id="statusDot"></span><span id="statusText">standby</span></div>
+  </header>
+
+  <main>
+    <div class="stage" id="stage">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="alarm-flash" id="alarmFlash"></div>
+
+      <div class="posture-badge" id="postureBadge" style="display:none;">
+        <div class="lbl">Posisi terdeteksi</div>
+        <div class="big" id="bigPosture">—</div>
+        <div class="hold-bar"><div class="hold-fill" id="holdFill"></div></div>
+      </div>
+      <div class="rakaat-badge" id="rakaatBadge" style="display:none;">
+        <div class="lbl">Rakaat</div>
+        <div class="big" id="rakaatCount">0 / 0</div>
+      </div>
+
+      <div class="stage-overlay" id="stageOverlay">
+        <div class="setup-block">
+          <div class="lbl" style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:.08em;">JUMLAH RAKAAT</div>
+          <div class="rakaat-presets" id="rakaatPresets">
+            <button data-n="2">2 (Subuh)</button>
+            <button data-n="3">3 (Maghrib)</button>
+            <button data-n="4" class="active">4 (Zuhur/Ashar/Isya)</button>
+            <button data-n="custom">Kustom</button>
+          </div>
+          <input type="number" id="customRakaat" min="1" max="20" value="4" style="display:none; width:80px; text-align:center; font-family:'JetBrains Mono',monospace; background:#0C0F16; border:1px solid var(--panel-line); color:var(--text); border-radius:6px; padding:6px;">
+        </div>
+        <button id="startBtn">Nyalakan kamera &amp; mulai</button>
+        <p>Posisikan kamera dari samping, jarak ±1,5–2 m, cukup rendah agar posisi sujud tetap terlihat. Semua pemrosesan berjalan di browser — video tidak dikirim ke server mana pun.</p>
+        <div id="errBox"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <h2>Progres gerakan (rakaat berjalan)</h2>
+        <ul class="step-list" id="stepList"><li class="log-empty">Mulai sesi untuk melihat progres.</li></ul>
+        <div class="finish-banner" id="finishBanner"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Riwayat &amp; peringatan</h2>
+        <ul class="log-list" id="logList"><li class="log-empty">Belum ada catatan.</li></ul>
+      </div>
+
+      <div class="panel">
+        <h2>Kontrol</h2>
+        <div class="controls-row">
+          <button id="manualBtn">✓ Tandai benar (manual)</button>
+          <button id="testAlarmBtn">🔊 Tes suara alarm</button>
+        </div>
+        <div class="controls-row">
+          <button id="finishBtn">🤲 Salam / Selesai</button>
+          <button id="resetBtn" class="danger">Reset sesi</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Cara kerja</h2>
+        <ul class="rules">
+          <li><span class="num">01</span><span>Aplikasi mengenali <b>4 posisi</b>: Berdiri (Qiyam dengan tangan bersedekap), Ruku', Sujud, dan Duduk — dari kemiringan torso dan rasio letak sendi.</span></li>
+          <li><span class="num">02</span><span>Setiap posisi harus <b>tertahan ±0,7 detik</b> secara konstan untuk tervalidasi masuk hitungan sistem.</span></li>
+          <li><span class="num">03</span><span>Jika urutan melompat atau salah gerakan, sistem akan <b>mengunci tahapan</b>, menyalakan alarm instan, serta berbunyi berkala tiap 3 detik sampai posisi dibetulkan.</span></li>
+          <li><span class="num">04</span><span>Gunakan tombol manual jika kamera gagal melacak atau terhalang bayangan agar ibadah pengingat tetap sinkron.</span></li>
+          <li><span class="num">05</span><span>Selesai sesi dengan tombol Salam untuk evaluasi kalkulasi jumlah total ketepatan rakaat.</span></li>
+        </ul>
+        <div class="caveat">
+          ⚠️ Ini alat bantu pengingat berbasis estimasi pose kamera 2D, <b>bukan</b> rujukan sah/tidaknya sholat secara fikih dan tidak menggantikan belajar tata cara sholat dari guru/sumber yang terpercaya. Akurasi terbatas pada pencahayaan, sudut kamera, dan pakaian — anggap sebagai pengingat, bukan penentu mutlak.
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+
+<script>
+(function(){
+  const video = document.getElementById('video');
+  const overlay = document.getElementById('overlay');
+  const octx = overlay.getContext('2d');
+  const startBtn = document.getElementById('startBtn');
+  const stageOverlay = document.getElementById('stageOverlay');
+  const statusBadge = document.getElementById('statusBadge');
+  const statusText = document.getElementById('statusText');
+  const errBox = document.getElementById('errBox');
+  const alarmFlash = document.getElementById('alarmFlash');
+  const postureBadge = document.getElementById('postureBadge');
+  const bigPosture = document.getElementById('bigPosture');
+  const holdFill = document.getElementById('holdFill');
+  const rakaatBadge = document.getElementById('rakaatBadge');
+  const rakaatCount = document.getElementById('rakaatCount');
+  const stepList = document.getElementById('stepList');
+  const logList = document.getElementById('logList');
+  const finishBanner = document.getElementById('finishBanner');
+  const rakaatPresets = document.getElementById('rakaatPresets');
+  const customRakaatInput = document.getElementById('customRakaat');
+  const manualBtn = document.getElementById('manualBtn');
+  const testAlarmBtn = document.getElementById('testAlarmBtn');
+  const finishBtn = document.getElementById('finishBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const HOLD_MS = 700;
+  const STUCK_MS = 4 * 60 * 1000; 
+
+  let totalRakaat = 4;
+  let pose, stream = null, running = false;
+  let audioCtx;
+  let sequence = [];
+  let currentIndex = 0;
+  let lastPosture = null, postureStableSince = 0, postureCommitted = false;
+  let lastAdvanceTime = 0;
+  let sessionActive = false;
+  let isWrongPostureActive = false;
+  let lastWrongAlarmTime = 0;
+
+  // ---------- Setup rakaat ----------
+  rakaatPresets.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    [...rakaatPresets.children].forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (btn.dataset.n === 'custom'){
+      customRakaatInput.style.display = 'inline-block';
+      totalRakaat = parseInt(customRakaatInput.value, 10) || 4;
+    } else {
+      customRakaatInput.style.display = 'none';
+      totalRakaat = parseInt(btn.dataset.n, 10);
+    }
+  });
+  customRakaatInput.addEventListener('input', () => {
+    totalRakaat = parseInt(customRakaatInput.value, 10) || 1;
+  });
+
+  // ---------- Bangun urutan gerakan ----------
+  function rakaatBlock(n, isLast, needsTasyahudAwal){
+    const steps = [
+      {step:'Berdiri', label:'Berdiri (Qiyam)'},
+      {step:'Ruku', label:"Ruku'"},
+      {step:'Berdiri', label:"I'tidal (berdiri setelah ruku')"},
+      {step:'Sujud', label:'Sujud pertama'},
+      {step:'Duduk', label:'Duduk di antara dua sujud'},
+      {step:'Sujud', label:'Sujud kedua'},
+    ];
+    if (needsTasyahudAwal) steps.push({step:'Duduk', label:'Duduk tasyahud awal'});
+    if (isLast) steps.push({step:'Duduk', label:'Duduk tasyahud akhir'});
+    return steps.map(s => Object.assign({}, s, {rakaat:n}));
+  }
+  function buildSequence(total){
+    let seq = [];
+    for (let n=1; n<=total; n++){
+      seq = seq.concat(rakaatBlock(n, n===total, n===2 && total>2));
+    }
+    return seq;
+  }
+
+  function renderStepList(){
+    const rk = sequence[Math.min(currentIndex, sequence.length-1)] ? sequence[Math.min(currentIndex, sequence.length-1)].rakaat : sequence[sequence.length-1].rakaat;
+    stepList.innerHTML = '';
+    sequence.forEach((s, i) => {
+      if (s.rakaat !== rk) return;
+      const li = document.createElement('li');
+      li.className = 'step-item' + (s._missed ? ' missed' : (i < currentIndex ? ' done' : (i === currentIndex ? ' current' : '')));
+      const mark = s._missed ? '✕' : (i < currentIndex ? '✓' : (i === currentIndex ? '➤' : '·'));
+      li.innerHTML = '<span class="mark">' + mark + '</span><span>' + s.label + '</span>';
+      stepList.appendChild(li);
+    });
+    rakaatCount.textContent = Math.min(rk, totalRakaat) + ' / ' + totalRakaat;
+  }
+
+  function addLog(text, cls){
+    if (logList.querySelector('.log-empty')) logList.innerHTML = '';
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    const t = new Date();
+    const time = t.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    li.textContent = '[' + time + '] ' + text;
+    logList.appendChild(li);
+    logList.scrollTop = logList.scrollHeight;
+  }
+
+  // ---------- Audio alarm ----------
+  function initAudio(){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  function beep(freq, start, dur){
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, audioCtx.currentTime + start);
+    gain.gain.linearRampToValueAtTime(0.35, audioCtx.currentTime + start + 0.02);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + start + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + start);
+    osc.stop(audioCtx.currentTime + start + dur + 0.02);
+  }
+  function playAlarm(){
+    if (!audioCtx) return;
+    beep(880, 0, 0.18); beep(1046, 0.22, 0.18); beep(1318, 0.44, 0.28);
+    alarmFlash.classList.add('on');
+    setTimeout(() => alarmFlash.classList.remove('on'), 500);
+  }
+  testAlarmBtn.addEventListener('click', () => {
+    if (!audioCtx) initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    playAlarm();
+  });
+
+  // ---------- Klasifikasi pose (Ketat & Dinamis) ----------
+  function avg(a,b){ return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, visibility: Math.min(a.visibility||1,b.visibility||1)}; }
+
+  function classifyPosture(lm){
+    const NOSE=lm[0], LSH=lm[11], RSH=lm[12], LHIP=lm[23], RHIP=lm[24], LKNEE=lm[25], RKNEE=lm[26];
+    const LWRIST=lm[15], RWRIST=lm[16];
+    
+    const mainVis = [LSH, RSH, LHIP, RHIP, NOSE].every(p => (p && (p.visibility === undefined || p.visibility > 0.45)));
+    if (!mainVis) return null;
+
+    const shoulder = avg(LSH, RSH);
+    const hip = avg(LHIP, RHIP);
+    const nose = NOSE;
+    
+    const kneeVisible = (LKNEE && RKNEE && LKNEE.visibility > 0.4 && RKNEE.visibility > 0.4);
+    const knee = kneeVisible ? avg(LKNEE, RKNEE) : null;
+    const wrist = (LWRIST && RWRIST) ? avg(LWRIST, RWRIST) : null;
+
+    const torsoHeight = Math.abs(hip.y - shoulder.y); 
+
+    // 1. Deteksi Sujud
+    if (hip.y < shoulder.y - 0.02 && hip.y < nose.y - 0.02) {
+      return 'Sujud';
+    }
+
+    // 2. Deteksi Ruku' (Berdasarkan kemiringan sumbu X dari samping)
+    const isTorsoHorizontal = Math.abs(shoulder.y - hip.y) < (torsoHeight * 0.4);
+    const isHeadForward = Math.abs(nose.x - hip.x) > 0.12; 
+    
+    if (isTorsoHorizontal && isHeadForward) {
+      if (knee && knee.y - hip.y > 0.05) {
+        return 'Ruku';
+      }
+      return 'Ruku';
+    }
+
+    // 3. Deteksi Duduk
+    if (knee && (hip.y - shoulder.y) > 0.08) {
+      const hipKneeGap = knee.y - hip.y;
+      if (hipKneeGap < 0.06) {
+        return 'Duduk';
+      }
+    }
+
+    // 4. Deteksi Berdiri (Wajib Verifikasi Tangan Sedekap/Takbir)
+    if ((hip.y - shoulder.y) > 0.08) {
+      const isStandingLegs = knee ? (knee.y - hip.y > 0.12) : true;
+      if (isStandingLegs) {
+        if (wrist && wrist.visibility > 0.45) {
+          if (wrist.y < hip.y - 0.03) {
+            return 'Berdiri';
+          } else {
+            return null; // Mengunci / menolak standing polos tanpa takbir/sedekap
+          }
+        }
+        return 'Berdiri'; 
+      }
+    }
+
+    return null;
+  }
+
+  // ---------- Mesin status rakaat (Locking System) ----------
+  function resetSession(){
+    sequence = buildSequence(totalRakaat);
+    currentIndex = 0;
+    lastPosture = null; postureStableSince = 0; postureCommitted = false;
+    isWrongPostureActive = false;
+    lastAdvanceTime = performance.now();
+    sessionActive = true;
+    
+    statusBadge.className = 'live';
+    statusText.textContent = 'live';
+    
+    finishBanner.className = 'finish-banner';
+    finishBanner.textContent = '';
+    logList.innerHTML = '<li class="log-empty">Belum ada catatan.</li>';
+    renderStepList();
+  }
+
+  function handleStablePosture(posture){
+    if (!sessionActive || currentIndex >= sequence.length) return;
+    
+    const expected = sequence[currentIndex];
+    
+    if (posture === expected.step) {
+      if (isWrongPostureActive) {
+        isWrongPostureActive = false;
+        statusBadge.className = 'live';
+        statusText.textContent = 'live';
+        addLog('✓ Posisi kembali benar: ' + expected.label, 'ok');
+      }
+      
+      addLog('✓ ' + expected.label + ' (rakaat ' + expected.rakaat + ')', 'ok');
+      currentIndex++;
+      lastAdvanceTime = performance.now();
+      checkCompletion();
+      renderStepList();
+      return;
+    }
+    
+    // Blokir jika user masuk ke gerakan sholat lainnya yang bukan urutannya
+    if (posture !== expected.step) {
+      const validPostures = ['Berdiri', 'Ruku', 'Sujud', 'Duduk'];
+      if (validPostures.includes(posture)) {
+        isWrongPostureActive = true;
+        
+        statusBadge.className = 'warn';
+        statusText.textContent = 'GERAKAN SALAH';
+        
+        playAlarm(); 
+        addLog('❌ SALAH URUTAN! Harusnya "' + expected.label + '", terdeteksi "' + posture + '". Langkah dikunci!', 'warn');
+      }
+    }
+  }
+
+  function checkCompletion(){
+    if (currentIndex >= sequence.length){
+      const missedCount = sequence.filter(s => s._missed).length;
+      finishBanner.className = 'finish-banner ' + (missedCount ? 'warn' : 'ok');
+      finishBanner.textContent = missedCount
+        ? ('Seluruh ' + totalRakaat + ' rakaat selesai dengan interupsi manual, cek log.')
+        : ('Seluruh ' + totalRakaat + ' rakaat terdeteksi lengkap. Siap salam 🤲');
+      if (!missedCount) addLog('🤲 Semua rakaat lengkap — siap salam.', 'done');
+    }
+  }
+
+  function checkStuck(now){
+    if (!sessionActive || currentIndex >= sequence.length) return;
+    
+    // Jika salah gerakan, paksa alarm berulang setiap 3 detik
+    if (isWrongPostureActive) {
+      if (now - lastWrongAlarmTime > 3000) {
+        playAlarm();
+        lastWrongAlarmTime = now;
+      }
+      return; 
+    }
+
+    if (now - lastAdvanceTime > STUCK_MS){
+      addLog('⏱️ Diam terlalu lama, pastikan gerakan "' + sequence[currentIndex].label + '" tidak terlewat.', 'warn');
+      playAlarm();
+      lastAdvanceTime = now; 
+    }
+  }
+
+  // ---------- Kontrol manual ----------
+  manualBtn.addEventListener('click', () => {
+    if (!sessionActive || currentIndex >= sequence.length) return;
+    
+    // Lepas kunci jika sebelumnya salah
+    isWrongPostureActive = false;
+    statusBadge.className = 'live';
+    statusText.textContent = 'live';
+
+    const expected = sequence[currentIndex];
+    addLog('✓ (manual) ' + expected.label + ' (rakaat ' + expected.rakaat + ')', 'ok');
+    currentIndex++;
+    lastAdvanceTime = performance.now();
+    checkCompletion();
+    renderStepList();
+  });
+
+  finishBtn.addEventListener('click', () => {
+    if (!sessionActive) return;
+    if (currentIndex >= sequence.length){
+      finishBanner.className = 'finish-banner ok';
+      finishBanner.textContent = 'Sholat ditandai selesai. Semoga diterima. 🤲';
+    } else {
+      const remaining = sequence.length - currentIndex;
+      finishBanner.className = 'finish-banner warn';
+      finishBanner.textContent = 'Sesi diakhiri sebelum lengkap: ' + remaining + ' tahapan belum tercatat (Rakaat ' + sequence[currentIndex].rakaat + ').';
+      addLog('⚠️ Diakhiri lebih awal — ' + remaining + ' tahapan terlewat.', 'warn');
+      playAlarm();
+    }
+    sessionActive = false;
+  });
+
+  resetBtn.addEventListener('click', () => {
+    resetSession();
+  });
+
+  // ---------- Kamera & pose loop responsive ----------
+  function resizeCanvases(){
+    if (video.videoWidth && video.videoHeight) {
+      overlay.width = video.videoWidth;
+      overlay.height = video.videoHeight;
+    } else {
+      const rect = video.getBoundingClientRect();
+      overlay.width = rect.width; 
+      overlay.height = rect.height;
+    }
+  }
+
+  function drawPose(lm){
+    const w = overlay.width, h = overlay.height;
+    const CONN = window.POSE_CONNECTIONS;
+    octx.lineWidth = 2.5; octx.strokeStyle = '#5EEAD4'; octx.shadowColor = '#5EEAD4'; octx.shadowBlur = 5;
+    if (CONN){
+      CONN.forEach(([a,b]) => {
+        if (!lm[a] || !lm[b]) return;
+        octx.beginPath();
+        octx.moveTo(lm[a].x*w, lm[a].y*h);
+        octx.lineTo(lm[b].x*w, lm[b].y*h);
+        octx.stroke();
+      });
+    }
+    octx.shadowBlur = 0;
+    lm.forEach(p => {
+      octx.beginPath(); octx.arc(p.x*w, p.y*h, 2.8, 0, Math.PI*2);
+      octx.fillStyle = '#FBBF24'; octx.fill();
+    });
+  }
+
+  function onResults(results){
+    resizeCanvases();
+    octx.clearRect(0,0,overlay.width, overlay.height);
+    const lm = results.poseLandmarks;
+    let posture = null;
+    if (lm){
+      drawPose(lm);
+      posture = classifyPosture(lm);
+    }
+    bigPosture.textContent = posture || '—';
+
+    const now = performance.now();
+    if (posture !== lastPosture){
+      lastPosture = posture; postureStableSince = now; postureCommitted = false;
+    }
+    if (posture && !postureCommitted){
+      const held = now - postureStableSince;
+      const pct = Math.min(100, (held/HOLD_MS)*100);
+      holdFill.style.width = pct + '%';
+      if (held >= HOLD_MS){
+        postureCommitted = true;
+        holdFill.style.width = '100%';
+        handleStablePosture(posture);
+      }
+    } else {
+      holdFill.style.width = posture ? '100%' : '0%';
+    }
+    checkStuck(now);
+  }
+
+  async function loop(){
+    if (!running) return;
+    if (video.readyState >= 2) await pose.send({image: video});
+    requestAnimationFrame(loop);
+  }
+
+  async function start(){
+    startBtn.disabled = true;
+    errBox.style.display = 'none';
+    try{
+      const constraints = {
+        video: {
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          facingMode: "user"
+        },
+        audio: false
+      };
+      
+      stream = await navigator.mediaDevices.getUserMedia(constraints);
+      video.srcObject = stream;
+      
+      video.onloadedmetadata = () => {
+        resizeCanvases();
+      };
+      
+      await video.play();
+
+      if (!audioCtx) initAudio();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+      pose = new Pose({ locateFile:(f) => 'https://cdn.jsdelivr.net/npm/@mediapipe/pose/' + f });
+      pose.setOptions({ modelComplexity:1, smoothLandmarks:true, minDetectionConfidence:0.6, minTrackingConfidence:0.5, enableSegmentation:false });
+      pose.onResults(onResults);
+
+      resetSession();
+      running = true;
+      loop();
+
+      stageOverlay.style.display = 'none';
+      postureBadge.style.display = 'block';
+      rakaatBadge.style.display = 'block';
+      statusBadge.classList.add('live');
+      statusText.textContent = 'live';
+    } catch(err){
+      startBtn.disabled = false;
+      errBox.style.display = 'block';
+      errBox.textContent = 'Tidak bisa mengakses kamera: ' + (err && err.message ? err.message : err) + '. Pastikan izin kamera diberikan pada browser.';
+    }
+  }
+
+  startBtn.addEventListener('click', start);
+  window.addEventListener('resize', resizeCanvases);
+})();
+</script>
+<footer style="text-align: center; padding: 20px; font-family: sans-serif; opacity: 0.7;">
+    <p>&copy; 2026 VAR Project. Created by **VAR**</p>
+</footer>
+</body>
+</html>
