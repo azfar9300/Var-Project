@@ -1,0 +1,625 @@
+/* ==========================================================================
+   PORTFOLIO STYLES - WITH WAVE CANVAS BG
+   ========================================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+:root {
+    --bg-color: #020a02;
+    --card-bg: rgba(255, 255, 255, 0.04);
+    --primary-neon: #00ff88;
+    --cyan-neon: #0bfbff;
+    --text-white: #e0ffe0;
+    --text-muted: #889990;
+    --btn-gray: #122116;
+    --font-head: 'Orbitron', sans-serif;
+    --font-code: 'Inconsolata', monospace;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-white);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* Wave Canvas Background */
+#wave-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+#wave-bg canvas {
+    display: block;
+}
+
+/* Sticky Navbar */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(2, 10, 2, 0.85);
+    backdrop-filter: blur(16px);
+}
+
+.nav-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--text-white);
+    text-decoration: none;
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-btn {
+    text-decoration: none;
+    color: var(--text-white);
+    background-color: var(--btn-gray);
+    padding: 5px 22px;
+    border-radius: 0px 15px 0px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    margin: 20px 0px 20px;
+}
+
+.nav-btn:hover {
+    background-color: white;
+    color: rgb(0, 101, 17);
+    border-color: var(--primary-neon);
+    box-shadow: 0 0 15px rgba(0, 255, 42, 0.5);
+}
+
+.hamburger-btn {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 15px;
+    height: 15px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 1001;
+}
+
+.hamburger-btn span {
+    width: 100%;
+    height: 3px;
+    background-color: var(--text-white);
+    border-radius: 2px;
+}
+
+/* Main Content Wrapper */
+.main-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.hero-section {
+    padding: 70px 0 90px;
+}
+
+.hero-container {
+    display: flex;
+    align-items: center;
+    gap: 60px;
+}
+
+/* Photo Wrapper & Hover/Click Swap */
+.photo-wrapper {
+    position: relative;
+    width: 330px;          /* Lebar bingkai */
+    aspect-ratio: 3 / 4;   /* Otomatis menghitung tinggi jadi 440px (Rasio 3:4) */
+    flex-shrink: 0;
+    cursor: pointer;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.photo-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    transform: scale(0.96);
+}
+
+.photo-card.active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+}
+
+.photo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Menjaga proporsi gambar agar tidak terdistorsi */
+    border-radius: 16px;
+}
+
+.avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    background-color: #0b1a10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.avatar-placeholder.alt-style {
+    background-color: #11281c;
+    border: 2px solid var(--primary-neon);
+}
+
+.avatar-svg {
+    width: 180px;
+    height: 180px;
+}
+
+.photo-hint {
+    margin-top: 15px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #dddddd;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 6px 14px;
+    border-radius: 12px;
+}
+
+.photo-hint.neon {
+    color: var(--primary-neon);
+    border: 1px solid var(--primary-neon);
+}
+
+/* Hero Content */
+.hero-content {
+    flex: 1;
+}
+
+.hero-name {
+    font-family: var(--font-head);
+    font-size: 50px;
+    font-weight: 700;
+    color: var(--text-white);
+    line-height: 1.15;
+    margin-bottom: 20px;
+    letter-spacing: -0.5px;
+}
+
+.hero-desc {
+    font-family: var(--font-code);
+    font-size: 16px;
+    color: var(--primary-neon);
+    line-height: 1.6;
+    margin-bottom: 30px;
+    font-weight: 400;
+    background: rgba(0, 255, 136, 0.05);
+    padding: 16px 20px;
+    border-left: 3px solid var(--primary-neon);
+    border-radius: 0 8px 8px 0;
+    backdrop-filter: blur(4px);
+}
+
+.btn-cv {
+    display: inline-block;
+    text-decoration: none;
+    color: #000000;
+    background-color: var(--primary-neon);
+    padding: 14px 32px;
+    border-radius: 20px 0 20px;
+    font-weight: 700;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+}
+
+.btn-cv:hover {
+    background-color: white;
+    color: rgb(0, 101, 17);
+    transform: translateY(-3px);
+    box-shadow: 0 0 30px rgba(11, 251, 255, 0.6);
+}
+
+/* Gallery Section */
+.aktifitas {
+    padding: 60px 0 80px;
+    border-top: 1px solid rgba(0, 255, 136, 0.15);
+}
+
+.gallery-header h2 {
+    font-family: var(--font-head);
+    font-size: 30px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 15px rgba(0, 255, 80, 0.4);
+}
+
+.gallery-header p {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 30px;
+}
+
+.gallery-scroll-box {
+    max-height: 480px;
+    max-width: 360px;
+    overflow-y: auto;
+    padding-right: 12px;
+    border-radius: 12px;
+}
+
+.gallery-scroll-box::-webkit-scrollbar {
+    width: 8px;
+}
+
+.gallery-scroll-box::-webkit-scrollbar-track {
+    background: rgba(0, 255, 136, 0.05);
+    border-radius: 10px;
+}
+
+.gallery-scroll-box::-webkit-scrollbar-thumb {
+    background: white;
+    border-radius: 10px;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.gallery-item {
+    background: rgba(5, 20, 10, 0.6);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 255, 136, 0.15);
+    border-radius: 12px;
+    height: 220px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.gallery-item:hover {
+    border-color: var(--primary-neon);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0, 255, 136, 0.2);
+}
+
+.item-content {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(21, 34, 27, 0.8) 0%, rgba(10, 17, 13, 0.8) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-muted);
+    font-family: var(--font-code);
+    font-size: 18px;
+}
+
+/* Layout 2 Kolom (Kiri & Kanan) */
+.activity-container {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+    margin-top: 20px;
+}
+
+.activity-container .gallery-scroll-box {
+    flex: 1; /* Mengambil setengah lebar sisi kiri */
+}
+
+/* Garis Pembatas Neon */
+.divider-line {
+    width: 4px;
+    background: var(--primary-neon);
+    border-radius: 4px;
+    box-shadow: 0 0 15px var(--primary-neon);
+    flex-shrink: 0;
+}
+
+/* Box Penjelasan Sisi Kanan */
+.activity-detail-box {
+    flex: 1; /* Mengambil setengah lebar sisi kanan */
+    background: rgba(5, 20, 10, 0.7);
+    border: 1px solid rgba(0, 255, 136, 0.25);
+    border-radius: 12px;
+    padding: 24px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.1);
+}
+
+.activity-detail-box h3 {
+    font-family: var(--font-head);
+    font-size: 22px;
+    color: var(--primary-neon);
+    margin-bottom: 16px;
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
+}
+
+.activity-detail-box p {
+    font-family: var(--font-code);
+    font-size: 15px;
+    color: var(--text-white);
+    line-height: 1.7;
+}
+
+/* Penanda Kartu yang Sedang Dipilih */
+.gallery-item {
+    cursor: pointer;
+}
+
+.gallery-item.active {
+    border-color: var(--primary-neon);
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+}
+
+/* Penyesuaian Responsif di Layar HP */
+@media (max-width: 850px) {
+    .activity-container {
+        flex-direction: column;
+    }
+
+    .divider-line {
+        width: 100%;
+        height: 4px;
+    }
+}
+
+.footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 30px 24px;
+    border-top: 1px solid rgba(0, 255, 136, 0.1);
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* Media Queries */
+@media (max-width: 850px) {
+    .hero-container {
+        flex-direction: column;
+        text-align: center;
+        gap: 40px;
+    }
+
+    .hero-desc {
+        border-left: none;
+        border-top: 3px solid var(--primary-neon);
+        border-radius: 0 0 8px 8px;
+    }
+
+    .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hamburger-btn {
+        display: flex;
+    }
+
+    .nav-menu {
+        position: fixed;
+        top: 70px;
+        right: -100%;
+        width: 220px;
+        background: rgba(2, 12, 5, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(0, 255, 136, 0.2);
+        border-radius: 16px;
+        flex-direction: column;
+        padding: 20px;
+        transition: right 0.4s ease;
+    }
+
+    .nav-menu.open {
+        right: 24px;
+    }
+
+    .nav-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .photo-wrapper {
+        width: 280px;
+        height: 280px;
+    }
+
+    .hero-name {
+        font-size: 32px;
+    }
+}
+
+/* ==========================================================================
+   PRELOADER / LOADING SCREEN
+   ========================================================================== */
+#preloader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: var(--bg-color);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+#preloader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loader-content {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+/* Spinner Cincin Neon */
+.loader-spinner {
+    width: 60px;
+    height: 60px;
+    border: 3px solid rgba(0, 255, 136, 0.1);
+    border-top: 3px solid var(--primary-neon);
+    border-right: 3px solid var(--cyan-neon);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+}
+
+/* Teks Loading */
+.loader-text {
+    font-family: var(--font-head);
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--primary-neon);
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+    animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+/* Loading Bar & Progress */
+.loader-bar {
+    width: 180px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+.loader-progress {
+    width: 0%;
+    height: 100%;
+    background: var(--primary-neon);
+    box-shadow: 0 0 10px var(--primary-neon);
+    animation: loadProgress 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Animasi Keyframes */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+    0% { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+
+@keyframes loadProgress {
+    0% { width: 0%; }
+    60% { width: 70%; }
+    100% { width: 100%; }
+}
+
+/* ==========================================================================
+   METALLIC LOGO & SHINE EFFECT
+   ========================================================================== */
+
+/* Container Logo */
+.logo-wrapper {
+    position: relative;
+    display: inline-block;
+    overflow: hidden; /* Menahan kilauan agar tidak keluar dari area logo */
+    padding: 10px;
+    border-radius: 8px;
+}
+
+/* Jika Pakai GAMBAR Logo */
+.metallic-logo-img {
+    width: 80px; /* Sesuaikan ukuran logo */
+    height: auto;
+    display: block;
+    /* Efek Silver/Metallic pada Gambar */
+    filter: grayscale(100%) contrast(150%) brightness(120%) drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+}
+
+/* Jika Pakai TEKS Logo (Alternatif) */
+.metallic-logo-text {
+    font-family: var(--font-head);
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    /* Gradient Warna Logam Silver / Chrome */
+    background: linear-gradient(135deg, #e6e6e6 0%, #ffffff 25%, #888888 50%, #ffffff 75%, #cccccc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
+}
+
+/* Efek Sapuan Kilauan Logam (Metallic Shine) */
+.metallic-shine {
+    position: absolute;
+    top: -50%;
+    left: -150%;
+    width: 100%;
+    height: 200%;
+    /* Gradient Kilauan Putih Silau Transparan */
+    background: linear-gradient(
+        60deg, 
+        rgba(255, 255, 255, 0) 0%, 
+        rgba(255, 255, 255, 0.08) 30%, 
+        rgba(255, 255, 255, 0.8) 50%, 
+        rgba(255, 255, 255, 0.08) 70%, 
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: rotate(25deg);
+    animation: metallicSweep 2s infinite ease-in-out;
+    pointer-events: none;
+}
+
+/* Keyframe Animasi Sapuan */
+@keyframes metallicSweep {
+    0% {
+        left: -150%;
+    }
+    100% {
+        left: 150%;
+    }
+}
