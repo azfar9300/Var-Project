@@ -623,3 +623,141 @@ body {
         left: 150%;
     }
 }
+
+/* ==========================================================================
+   PROYEK SECTION (TAB FILTER SYSTEM)
+   ========================================================================== */
+
+.proyek-section {
+    padding: 70px 0 90px;
+    border-top: 1px solid rgba(0, 255, 136, 0.15);
+}
+
+.proyek-header {
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+.proyek-header h2 {
+    font-family: var(--font-head);
+    font-size: 30px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 15px rgba(0, 255, 80, 0.4);
+}
+
+.proyek-header p {
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+/* Navigasi Tab Button */
+.project-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.tab-btn {
+    background: rgba(5, 20, 10, 0.6);
+    color: var(--text-muted);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-family: var(--font-code);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+    color: var(--primary-neon);
+    border-color: var(--primary-neon);
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+}
+
+.tab-btn.active {
+    background: var(--primary-neon);
+    color: #020a02;
+    border-color: var(--primary-neon);
+    font-weight: 700;
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+}
+
+/* Container Grid Kartu Proyek */
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+/* Kartu Proyek */
+.project-card {
+    background: rgba(5, 20, 10, 0.7);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: 12px;
+    padding: 24px;
+    backdrop-filter: blur(8px);
+    transition: all 0.4s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.project-card:hover {
+    border-color: var(--primary-neon);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 255, 136, 0.2);
+}
+
+/* Sembunyikan Kartu yang Tidak Dipilih */
+.project-card.hidden {
+    display: none;
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+.card-badge {
+    align-self: flex-start;
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: var(--primary-neon);
+    background: rgba(0, 255, 136, 0.1);
+    border: 1px solid var(--primary-neon);
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+}
+
+.card-title {
+    font-family: var(--font-head);
+    font-size: 18px;
+    color: var(--text-white);
+    margin-bottom: 10px;
+}
+
+.card-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.card-tags span {
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px 8px;
+    border-radius: 4px;
+}

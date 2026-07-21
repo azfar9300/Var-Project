@@ -251,3 +251,31 @@ window.addEventListener('load', () => {
         }, 2000);
     }
 });
+
+// ==========================================================================
+// PROJECT CATEGORY FILTER SYSTEM
+// ==========================================================================
+const tabBtns = document.querySelectorAll('.tab-btn');
+const projectCards = document.querySelectorAll('.project-card');
+
+tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        // 1. Ubah tombol yang aktif
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // 2. Ambil kategori yang dipilih
+        const selectedCategory = btn.getAttribute('data-category');
+
+        // 3. Tampilkan hanya kartu yang kategorinya sesuai
+        projectCards.forEach(card => {
+            const cardCategory = card.getAttribute('data-category');
+            
+            if (cardCategory === selectedCategory) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+    });
+});

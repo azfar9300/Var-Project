@@ -52,7 +52,7 @@
             </button>
 
             <div class="nav-menu" id="navMenu">
-                <a href="index.html" class="nav-btn">Profil</a>
+                <a href="#profil." class="nav-btn">Profil</a>
                 <a href="#aktifitas" class="nav-btn">Aktifitas</a>
                 <a href="#proyek" class="nav-btn">Proyek</a>
                 <a href="#about" class="nav-btn">About</a>
@@ -85,7 +85,7 @@
                     <p class="hero-desc">Rifasyah Azfar Abdillah, mahasiswa Teknik Elektro UNNES yang adaptif dan analitis dengan fokus pada inovasi energi terbarukan serta pengembangan perangkat lunak.
 Memiliki dedikasi tinggi dalam memecahkan masalah rekayasa dan aktif berpartisipasi dalam kegiatan kepanitiaan di masyarakat.
                     </p>
-                    <a href="#" class="btn-cv">Open My CV</a>
+                  <a href="https://i.pinimg.com/736x/85/4a/b4/854ab470ace5b5c9d96bc2952bc508f5.jpg" class="btn-cv" target="_blank" rel="noopener noreferrer">Open My CV</a>
                 </div>
                 
             </div>
@@ -145,6 +145,90 @@ Memiliki dedikasi tinggi dalam memecahkan masalah rekayasa dan aktif berpartisip
                 <div class="activity-detail-box">
                     <h3 id="activityTitle">Proyek / Foto 1</h3>
                     <p id="activityDesc">Ini adalah penjelasan detail untuk Foto 1. Kamu bisa menjelaskan kegiatan, peran, atau teknologi yang digunakan di sini.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="proyek" class="proyek-section">
+            <div class="proyek-header">
+                <h2>Proyek</h2>
+                <p>Eksplorasi karya berdasarkan kategori</p>
+            </div>
+
+            <!-- Tab Filter Menu -->
+            <div class="project-tabs">
+                <button class="tab-btn active" data-category="simulasi">Simulasi</button>
+                <button class="tab-btn" data-category="website">Website</button>
+                <button class="tab-btn" data-category="desain">Desain</button>
+            </div>
+
+            <!-- Container Grid Kartu Proyek -->
+            <div class="project-grid">
+
+                <!-- ===== KATEGORI: SIMULASI ===== -->
+                <div class="project-card" data-category="simulasi">
+                    <div class="card-badge">Simulasi</div>
+                    <h3 class="card-title">Simulasi MPPT Solar PV</h3>
+                    <p class="card-desc">Pemodelan kurva karakteristik PV dan pelacakan titik daya maksimum menggunakan MATLAB & Simulink.</p>
+                    <div class="card-tags">
+                        <span>MATLAB</span>
+                        <span>Simulink</span>
+                        <span>PVsyst</span>
+                    </div>
+                </div>
+
+                <div class="project-card" data-category="simulasi">
+                    <div class="card-badge">Simulasi</div>
+                    <h3 class="card-title">Analisis Konverter AC-DC</h3>
+                    <p class="card-desc">Simulasi reduksi tegangan ripple pada konverter AC-DC menggunakan filter kapasitor dan trafo step down.</p>
+                    <div class="card-tags">
+                        <span>LTspice</span>
+                        <span>Circuit Design</span>
+                    </div>
+                </div>
+
+                <!-- ===== KATEGORI: WEBSITE ===== -->
+                <div class="project-card hidden" data-category="website">
+                    <div class="card-badge">Website</div>
+                    <h3 class="card-title">VAR Project</h3>
+                    <p class="card-desc">Platform pengorganisasi dokumen dan portofolio akademik terstruktur dari semester 1 hingga 8.</p>
+                    <div class="card-tags">
+                        <span>HTML5</span>
+                        <span>CSS3</span>
+                        <span>JavaScript</span>
+                    </div>
+                </div>
+
+                <div class="project-card hidden" data-category="website">
+                    <div class="card-badge">Website</div>
+                    <h3 class="card-title">Travel Service Landing Page</h3>
+                    <p class="card-desc">Desain antarmuka responsif untuk layanan pemesanan perjalanan wisata modern.</p>
+                    <div class="card-tags">
+                        <span>Frontend</span>
+                        <span>UI/UX</span>
+                    </div>
+                </div>
+
+                <!-- ===== KATEGORI: DESAIN ===== -->
+                <div class="project-card hidden" data-category="desain">
+                    <div class="card-badge">Desain</div>
+                    <h3 class="card-title">Vektor Asset & Editing</h3>
+                    <p class="card-desc">Manipulasi aset grafis digital, manipulasi foto, dan konversi logo ke format vektor.</p>
+                    <div class="card-tags">
+                        <span>Graphic Design</span>
+                        <span>Vector</span>
+                    </div>
+                </div>
+
+                <div class="project-card hidden" data-category="desain">
+                    <div class="card-badge">Desain</div>
+                    <h3 class="card-title">UI Wireframe Mockup</h3>
+                    <p class="card-desc">Perancangan struktur wireframe dan tata letak aplikasi berbasis pengalaman pengguna.</p>
+                    <div class="card-tags">
+                        <span>Figma</span>
+                        <span>Wireframing</span>
+                    </div>
                 </div>
 
             </div>
