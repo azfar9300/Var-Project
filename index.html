@@ -4,32 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portofolio - Rifasyah Azfar Abdillah</title>
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@300;400;600&family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- PRELOADER / LOADING SCREEN WITH METALLIC LOGO -->
     <div id="preloader">
         <div class="loader-content">
-            
-            <!-- Pilihan A: Jika pakai GAMBAR Logo -->
             <div class="logo-wrapper">
                 <h1 class="metallic-logo-text">Var.</h1>
                 <div class="metallic-shine"></div>
             </div>
-
-            <!-- Pilihan B: Jika pakai TEKS Logo (misal "Var.") -->
-            <!-- 
-            <div class="logo-wrapper">
-                <h1 class="metallic-logo-text">Var.</h1>
-                <div class="metallic-shine"></div>
-            </div>
-            -->
-
             <div class="loader-text">SYSTEM INITIALIZING...</div>
             <div class="loader-bar">
                 <div class="loader-progress"></div>
@@ -66,20 +52,17 @@
             <div class="hero-container">
                 
                 <div class="photo-wrapper" id="photoContainer" title="Arahkan kursor untuk melihat foto alternatif!">
-                    <!-- Photo 1 (Tampilan Awal) -->
                     <div class="photo-card photo-1 active" id="photo1">
                         <img src="Assets/Photos/Azfar.png" alt="Foto Utama" class="photo-img">
                         <span class="photo-hint">📷 Sorot Kursor</span>
                     </div>
 
-                    <!-- Photo 2 (Saat Kursor di Atas Foto) -->
                     <div class="photo-card photo-2" id="photo2">
                         <img src="Assets/Photos/Azfar1.png" alt="Foto Alternatif" class="photo-img">
                         <span class="photo-hint neon">⚡ Foto Alternatif</span>
                     </div>
                 </div>
 
-                <!-- Hero Content -->
                 <div class="hero-content">
                     <h1 class="hero-name">Rifasyah Azfar<br>Abdillah</h1>
                     <p class="hero-desc">Rifasyah Azfar Abdillah, mahasiswa Teknik Elektro UNNES yang adaptif dan analitis dengan fokus pada inovasi energi terbarukan serta pengembangan perangkat lunak.
@@ -90,21 +73,17 @@ Memiliki dedikasi tinggi dalam memecahkan masalah rekayasa dan aktif berpartisip
                 
             </div>
         </section>
-
-        <!-- Gallery / Projects Section -->
+        
         <section id="aktifitas" class="gallery-section">
             <div class="gallery-header">
                 <h2>Aktifitas dan Pengalaman</h2>
                 <p>Kegiatan yang pernah dilakukan</p>
             </div>
 
-            <!-- Container Pembagi Kiri & Kanan -->
             <div class="activity-container">
                 
-                <!-- SISI KIRI: Grid Kartu / Foto -->
                 <div class="gallery-scroll-box">
                     <div class="gallery-grid">
-                        <!-- Tambahkan data-title dan data-desc di tiap item -->
                         <div class="gallery-item active" 
                             data-title="Proyek / Foto 1" 
                             data-desc="Hidup Jokowi">
@@ -138,10 +117,8 @@ Memiliki dedikasi tinggi dalam memecahkan masalah rekayasa dan aktif berpartisip
                     </div>
                 </div>
 
-                <!-- GARIS PEMISAH NEON -->
                 <div class="divider-line"></div>
 
-                <!-- SISI KANAN: Box Penjelasan Dinamis -->
                 <div class="activity-detail-box">
                     <h3 id="activityTitle">Proyek / Foto 1</h3>
                     <p id="activityDesc">pilih</p>
@@ -156,17 +133,13 @@ Memiliki dedikasi tinggi dalam memecahkan masalah rekayasa dan aktif berpartisip
                 <p>Eksplorasi karya berdasarkan kategori</p>
             </div>
 
-            <!-- Tab Filter Menu -->
             <div class="project-tabs">
                 <button class="tab-btn active" data-category="simulasi">Simulasi</button>
                 <button class="tab-btn" data-category="website">Website</button>
                 <button class="tab-btn" data-category="desain">Desain</button>
             </div>
-
-            <!-- Container Grid Kartu Proyek -->
             <div class="project-grid">
 
-                <!-- ===== KATEGORI: SIMULASI ===== -->
                 <div class="project-card" data-category="simulasi">
                     <div class="card-badge">Simulasi</div>
                     <h3 class="card-title">Simulasi MPPT Solar PV</h3>
@@ -188,7 +161,6 @@ Memiliki dedikasi tinggi dalam memecahkan masalah rekayasa dan aktif berpartisip
                     </div>
                 </div>
 
-                <!-- ===== KATEGORI: WEBSITE ===== -->
                 <div class="project-card hidden" data-category="website">
                     <div class="card-badge">Website</div>
                     <h3 class="card-title">VAR Project</h3>
@@ -210,7 +182,6 @@ Memiliki dedikasi tinggi dalam memecahkan masalah rekayasa dan aktif berpartisip
                     </div>
                 </div>
 
-                <!-- ===== KATEGORI: DESAIN ===== -->
                 <div class="project-card hidden" data-category="desain">
                     <div class="card-badge">Desain</div>
                     <h3 class="card-title">Vektor Asset & Editing</h3>
